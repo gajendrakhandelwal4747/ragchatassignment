@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: rag-chat-service
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ragchat
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      API_KEY: supersecretapikey
+      RATE_LIMIT_CAPACITY: 100
+      RATE_LIMIT_REFILL_TOKENS: 100
+      RATE_LIMIT_REFILL_PERIOD_SECONDS: 60
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    restart: always
+
+  db:
+    image: postgres:15
+    container_name: ragchat-db
+    environment:
+      POSTGRES_DB: ragchat
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  pgdata:
